@@ -66,18 +66,18 @@ Proyek baru hasil `laravel new --go` secara default mengasumsikan adanya Postgre
 
 ## 4. Strategi Mounting Aset Statis (`public/assets/games/`)
 
-Pada Windows saat pengembangan lokal, kita tidak perlu menduplikasi ~700 MB file dari `d:\MyProject\Gamer\` ke dalam folder proyek. Gunakan **Directory Junction** (atau copy skrip untuk build produksi):
+Pada Windows saat pengembangan lokal, kita tidak perlu menduplikasi ~700 MB file dari `d:\MyProject\Gamer\Assets\` ke dalam `public/`. Gunakan **Directory Junction** (atau copy skrip untuk build produksi):
 
 ### 4.1 Opsi Development Lokal (Windows PowerShell — Zero Disk Duplication)
-Jalankan dari root folder proyek Laravel (ganti `<PROJECT_ROOT>` dengan path aplikasi):
+Jalankan dari root folder proyek (`d:\MyProject\Gamer`):
 
 ```powershell
 New-Item -ItemType Directory -Force -Path "public\assets\games" | Out-Null
 
-cmd /c mklink /J "public\assets\games\starsavior" "D:\MyProject\Gamer\StarSavior"
-cmd /c mklink /J "public\assets\games\gf2"        "D:\MyProject\Gamer\GirlFrontline2"
-cmd /c mklink /J "public\assets\games\endfield"   "D:\MyProject\Gamer\Endfield"
-cmd /c mklink /J "public\assets\games\warthunder" "D:\MyProject\Gamer\WarThunder"
+cmd /c mklink /J "public\assets\games\starsavior" "D:\MyProject\Gamer\Assets\StarSavior"
+cmd /c mklink /J "public\assets\games\gf2"        "D:\MyProject\Gamer\Assets\GirlFrontline2"
+cmd /c mklink /J "public\assets\games\endfield"   "D:\MyProject\Gamer\Assets\Endfield"
+cmd /c mklink /J "public\assets\games\warthunder" "D:\MyProject\Gamer\Assets\WarThunder"
 ```
 
 Setelah junction aktif, Laravel akan otomatis menyajikan:

@@ -71,7 +71,7 @@ Fokus pada konfigurasi **Zero-DB Laravel Go** (menonaktifkan kebutuhan database/
 
 | Game | Slug | Jumlah Aset Lokal (`manifest.json`) | Sumber Folder Aset | Public URL Base |
 | :--- | :--- | :--- | :--- | :--- |
-| **StarSavior** | `starsavior` | 79 file (78 gambar `.avif`/`.webp`/`.png`, 1 `.ico`, 0 video lokal) | `d:\MyProject\Gamer\StarSavior` | `/assets/games/starsavior` |
-| **Girls' Frontline 2: Exilium** | `gf2` | 200 file (`exilium/`: 102 gambar + 6 `.mp4`; `store/`: 92 gambar) | `d:\MyProject\Gamer\GirlFrontline2` | `/assets/games/gf2` |
-| **Arknights: Endfield** | `endfield` | 221 file (201 gambar, 14 `.mp4`, 6 ikon `.ico`/`.svg`) | `d:\MyProject\Gamer\Endfield` | `/assets/games/endfield` |
-| **War Thunder** | `warthunder` | 213 file (146 gambar, 3 video `.mp4`/`.webm`/`.ogv`, 64 ikon) | `d:\MyProject\Gamer\WarThunder` | `/assets/games/warthunder` |
+| **StarSavior** | `starsavior` | 79 file (78 gambar `.avif`/`.webp`/`.png`, 1 `.ico`, 0 video lokal) | `d:\MyProject\Gamer\Assets\StarSavior` | `/assets/games/starsavior` |
+| **Girls' Frontline 2: Exilium** | `gf2` | 200 file (`exilium/`: 102 gambar + 6 `.mp4`; `store/`: 92 gambar) | `d:\MyProject\Gamer\Assets\GirlFrontline2` | `/assets/games/gf2` |
+| **Arknights: Endfield** | `endfield` | 221 file (201 gambar, 14 `.mp4`, 6 ikon `.ico`/`.svg`) | `d:\MyProject\Gamer\Assets\Endfield` | `/assets/games/endfield` |
+| **War Thunder** | `warthunder` | 213 file (146 gambar, 3 video `.mp4`/`.webm`/`.ogv`, 64 ikon) | `d:\MyProject\Gamer\Assets\WarThunder` | `/assets/games/warthunder` |

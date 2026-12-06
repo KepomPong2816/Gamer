@@ -7,14 +7,14 @@ import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
     lint: {
-        ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**'],
+        ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'Assets/**'],
         options: { denyWarnings: true, typeAware: true, typeCheck: true },
     },
     fmt: {
         printWidth: 120,
         tabWidth: 4,
         singleQuote: true,
-        ignorePatterns: ['**/*.md', 'resources/views/**'],
+        ignorePatterns: ['**/*.md', 'resources/views/**', 'Assets/**'],
     },
     plugins: lazyPlugins(() => [
         laravel({
@@ -29,6 +29,6 @@ export default defineConfig({
     ]),
     server: {
         host: 'localhost',
-        watch: { ignored: ['**/storage/**'] },
+        watch: { ignored: ['**/storage/**', '**/Assets/**'] },
     },
 });

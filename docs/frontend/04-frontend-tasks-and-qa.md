@@ -4,7 +4,7 @@ Dokumen kerja harian untuk **Frontend Engineer** beserta standar verifikasi sebe
 
 > [!IMPORTANT]
 > **Sequential Gate & File Ownership Boundary (Multi-Chat):**
-> - Mulai pengerjaan setelah **Chat Backend** menyelesaikan Sprint 0 (`BE-01..BE-03`) dan direktori `d:\MyProject\Gamer\gamer-progress` tersedia.
+> - Mulai pengerjaan setelah **Chat Backend** menyelesaikan Sprint 0 (`BE-01..BE-03`) dan struktur proyek di `d:\MyProject\Gamer` tersedia.
 > - Chat Frontend **hanya** mengelola file di `resources/js/` dan `resources/css/`. **Jangan** memodifikasi file `.go`, `bootstrap/`, `routes/`, `handlers/`, `data/`, atau `tests/` Go.
 
 ---

@@ -12,20 +12,20 @@ Seluruh aset pada dokumen ini telah diverifikasi langsung dari `manifest.json` d
 
 | Game | Folder Sumber | Total File | Rincian Kategori & Format | Catatan Khusus |
 | :--- | :--- | :---: | :--- | :--- |
-| **StarSavior** | `d:\MyProject\Gamer\StarSavior` | **79** | `icons/`: 1 (`.ico`)<br>`images/`: 78 (33 `.avif`, 40 `.webp`, 5 `.png`)<br>`videos/`: 0 | `manifest.json` mencatat video PV menggunakan YouTube iframe (tidak ada file `.mp4` lokal). Tersedia 5 set aset karakter lengkap. |
-| **Girls' Frontline 2** | `d:\MyProject\Gamer\GirlFrontline2` | **200** | `exilium/`: 108 (6 `.mp4`, 99 `.png`, 2 `.jpg`, 1 `.jpeg`)<br>`store/`: 92 (66 `.png`, 26 `.jpg`) | 5 video karakter (`roles-video-*.mp4`, ~49–51 MB/file) + 1 video overview (`pc-all_4fce78a3af.mp4`, ~22 MB). |
-| **Arknights: Endfield** | `d:\MyProject\Gamer\Endfield` | **221** | `icons/`: 6 (1 `.ico`, 5 `.svg`)<br>`images/`: 201 (164 `.png`, 29 `.jpg`, 8 `.webp`)<br>`videos/`: 14 (14 `.mp4`) | Video `.mp4` berukuran 13–53 MB/file (`01.1e0eb1.mp4` s/d `04.7beddb.mp4` + 10 video latar/showcase). Tersedia >20 pasang avatar + full art operator. |
-| **War Thunder** | `d:\MyProject\Gamer\WarThunder` | **213** | `icons/`: 64 (1 `.ico`, 63 `.svg`)<br>`images/`: 146 (69 `.png`, 66 `.jpg`, 11 `.webp`)<br>`videos/`: 3 (`reel-2023.mp4`, `.webm`, `.ogv`) | Video `reel-2023.mp4` (~3.9 MB) sangat ringan dan aman untuk showcase trailer. Termasuk ikon bendera (`icons/flag_en.svg`) dan gambar kendaraan militer. |
+| **StarSavior** | `d:\MyProject\Gamer\Assets\StarSavior` | **79** | `icons/`: 1 (`.ico`)<br>`images/`: 78 (33 `.avif`, 40 `.webp`, 5 `.png`)<br>`videos/`: 0 | `manifest.json` mencatat video PV menggunakan YouTube iframe (tidak ada file `.mp4` lokal). Tersedia 5 set aset karakter lengkap. |
+| **Girls' Frontline 2** | `d:\MyProject\Gamer\Assets\GirlFrontline2` | **200** | `exilium/`: 108 (6 `.mp4`, 99 `.png`, 2 `.jpg`, 1 `.jpeg`)<br>`store/`: 92 (66 `.png`, 26 `.jpg`) | 5 video karakter (`roles-video-*.mp4`, ~49–51 MB/file) + 1 video overview (`pc-all_4fce78a3af.mp4`, ~22 MB). |
+| **Arknights: Endfield** | `d:\MyProject\Gamer\Assets\Endfield` | **221** | `icons/`: 6 (1 `.ico`, 5 `.svg`)<br>`images/`: 201 (164 `.png`, 29 `.jpg`, 8 `.webp`)<br>`videos/`: 14 (14 `.mp4`) | Video `.mp4` berukuran 13–53 MB/file (`01.1e0eb1.mp4` s/d `04.7beddb.mp4` + 10 video latar/showcase). Tersedia >20 pasang avatar + full art operator. |
+| **War Thunder** | `d:\MyProject\Gamer\Assets\WarThunder` | **213** | `icons/`: 64 (1 `.ico`, 63 `.svg`)<br>`images/`: 146 (69 `.png`, 66 `.jpg`, 11 `.webp`)<br>`videos/`: 3 (`reel-2023.mp4`, `.webm`, `.ogv`) | Video `reel-2023.mp4` (~3.9 MB) sangat ringan dan aman untuk showcase trailer. Termasuk ikon bendera (`icons/flag_en.svg`) dan gambar kendaraan militer. |
 
 ---
 
 ## 2. Mapping Path Publik per Game
 
 Pola mapping standar:
-- `d:\MyProject\Gamer\StarSavior\...` ➔ `/assets/games/starsavior/...`
-- `d:\MyProject\Gamer\GirlFrontline2\...` ➔ `/assets/games/gf2/...`
-- `d:\MyProject\Gamer\Endfield\...` ➔ `/assets/games/endfield/...`
-- `d:\MyProject\Gamer\WarThunder\...` ➔ `/assets/games/warthunder/...`
+- `d:\MyProject\Gamer\Assets\StarSavior\...` ➔ `/assets/games/starsavior/...`
+- `d:\MyProject\Gamer\Assets\GirlFrontline2\...` ➔ `/assets/games/gf2/...`
+- `d:\MyProject\Gamer\Assets\Endfield\...` ➔ `/assets/games/endfield/...`
+- `d:\MyProject\Gamer\Assets\WarThunder\...` ➔ `/assets/games/warthunder/...`
 
 ### 2.1 StarSavior (`/assets/games/starsavior/...`)
 

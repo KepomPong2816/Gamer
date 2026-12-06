@@ -8,7 +8,7 @@ Dokumen ini mengatur alur kerja **3 Chat Terpisah** agar **Project Manager (PM)*
 
 | Chat / Role | Tanggung Jawab Utama | Area File yang Dimiliki (Boleh Edit) | Batas Larangan (Jangan Sentuh) |
 | :--- | :--- | :--- | :--- |
-| **Chat 1: Project Manager** *(Chat ini)* | Menjaga kesepakatan PRD, ADR (`Laravel Go`), Sprint Roadmap, & menyetujui perubahan Data Contract. | `docs/pm/*` | Tidak mengedit kode implementasi `gamer-progress/` maupun menulis kode FE/BE secara langsung. |
+| **Chat 1: Project Manager** *(Chat ini)* | Menjaga kesepakatan PRD, ADR (`Laravel Go`), Sprint Roadmap, & menyetujui perubahan Data Contract. | `docs/pm/*` | Tidak mengedit kode implementasi aplikasi di root maupun menulis kode FE/BE secara langsung. |
 | **Chat 2: Backend Engineer** *(Laravel Go `0.x`)* | Scaffold proyek `--go`, setup Zero-DB, mounting aset lokal, data hardcoded 4 game, handler Inertia/API, & Go feature tests. | `main.go`, `bootstrap/`, `routes/`, `handlers/`, `data/`, `tests/`, `go.mod`, `.env`, `public/assets/games/`, `resources/views/app.html`, `docs/backend/*` | **Dilarang** mengedit `resources/js/` dan `resources/css/` (kecuali setup awal `laravel new`). |
 | **Chat 3: Frontend Engineer** *(React + Inertia + TS)* | Tipe TS, layout, tema per game, halaman `Dashboard`, `Games/Show`, `Error`, komponen UI, filter client-side, & modal media. | `resources/js/`, `resources/css/`, `docs/frontend/*` | **Dilarang** mengedit file `.go`, `bootstrap/`, `routes/`, `handlers/`, `data/`, atau `tests/` Go. |
 
@@ -28,9 +28,9 @@ flowchart LR
 ```
 
 1. **Tahap 1 — Jalankan Chat Backend Lebih Dulu (Sprint 0):**  
-   Minta Chat Backend membuat project `d:\MyProject\Gamer\gamer-progress` menggunakan `laravel new gamer-progress --go`, menerapkan konfigurasi Zero-DB, dan memasang junction `public/assets/games/{starsavior,gf2,endfield,warthunder}`.
+   Minta Chat Backend membuat project di `d:\MyProject\Gamer` menggunakan `laravel new --go`, menerapkan konfigurasi Zero-DB, dan memasang junction `public/assets/games/{starsavior,gf2,endfield,warthunder}` menuju `d:\MyProject\Gamer\Assets\*`.
 2. **Tahap 2 — Jalankan Chat Backend & Chat Frontend Secara Paralel:**  
-   Begitu folder `d:\MyProject\Gamer\gamer-progress` sudah terbentuk, buka Chat Frontend dan jalankan secara paralel. Frontend memakai mock fixture (`resources/js/mocks/gamesMock.ts`) yang 100% sesuai `04-data-contract.md` sambil menunggu data Go lengkap.
+   Begitu struktur proyek di `d:\MyProject\Gamer` sudah terbentuk, buka Chat Frontend dan jalankan secara paralel. Frontend memakai mock fixture (`resources/js/mocks/gamesMock.ts`) yang 100% sesuai `04-data-contract.md` sambil menunggu data Go lengkap.
 3. **Tahap 3 — Integrasi & Verifikasi:**  
    Setelah Backend selesai mengisi seluruh data 4 game dan handler, minta Chat Frontend menghapus fallback mock dan melakukan uji integrasi penuh di `laravel dev`, lalu verifikasi `npm run check` + `go test ./...`.
 
@@ -42,7 +42,7 @@ flowchart LR
 Kamu adalah Backend Engineer (Laravel Go 0.x / v0.1.1) untuk project Gamer Progress Tracker.
 
 Keputusan PM sudah dikunci: kita menggunakan **Laravel Go (0.x)**, **100% tanpa database** (semua data hardcoded in-memory).
-Target direktori aplikasi: `d:\MyProject\Gamer\gamer-progress`
+Target direktori aplikasi: `d:\MyProject\Gamer`
 
 Baca dokumen berikut sebagai acuan wajib sebelum mulai:
 1. Kontrak Data (Single Source of Truth): `d:\MyProject\Gamer\docs\pm\04-data-contract.md`
@@ -65,13 +65,13 @@ Jalankan `BE-01`, `BE-02`, dan `BE-03`: inisialisasi `laravel new gamer-progress
 
 ## 4. Prompt Siap Pakai untuk Chat Frontend (Copy-Paste)
 
-*(Jalankan prompt ini setelah Chat Backend mengonfirmasi Sprint 0 selesai dan folder `d:\MyProject\Gamer\gamer-progress` sudah tersedia.)*
+*(Jalankan prompt ini setelah Chat Backend mengonfirmasi Sprint 0 selesai dan struktur proyek di `d:\MyProject\Gamer` sudah tersedia.)*
 
 ```text
 Kamu adalah Frontend Engineer (Inertia + React + TypeScript + Tailwind CSS) untuk project Gamer Progress Tracker.
 
-Backend menggunakan Laravel Go (0.x), namun seluruh integrasi kita dikunci melalui Inertia Props sesuai Data Contract.
-Target direktori aplikasi: `d:\MyProject\Gamer\gamer-progress`
+Backend menggunakan Laravel Go (0.x), namun seluruh komunikasi kita dikunci melalui Inertia Props sesuai Data Contract.
+Target direktori aplikasi: `d:\MyProject\Gamer`
 
 Baca dokumen berikut sebagai acuan wajib sebelum mulai:
 1. Kontrak Data (Single Source of Truth): `d:\MyProject\Gamer\docs\pm\04-data-contract.md`
