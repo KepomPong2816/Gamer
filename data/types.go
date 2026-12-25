@@ -315,6 +315,36 @@ type WarThunderData struct {
 	FeaturedVehicles   []WarThunderVehicle `json:"featuredVehicles"`
 }
 
+// StrinovaAgent represents a playable Superstring agent in Strinova.
+type StrinovaAgent struct {
+	ID            string `json:"id"`
+	Name          string `json:"name"`
+	Faction       string `json:"faction"`
+	Role          string `json:"role"`
+	PrimaryWeapon string `json:"primaryWeapon"`
+	WeaponClass   string `json:"weaponClass"`
+	Unlocked      bool   `json:"unlocked"`
+	IsMain        bool   `json:"isMain"`
+	BondLevel     int    `json:"bondLevel"`
+	ActiveSkill   string `json:"activeSkill"`
+	PassiveSkill  string `json:"passiveSkill"`
+	UltimateSkill string `json:"ultimateSkill"`
+	AvatarURL     string `json:"avatarUrl"`
+	PortraitURL   string `json:"portraitUrl"`
+}
+
+// StrinovaData holds game-specific progression details for Strinova.
+type StrinovaData struct {
+	Kind            string          `json:"kind"`
+	AccountLevel    int             `json:"accountLevel"`
+	RankedTier      string          `json:"rankedTier"`
+	PreferredMode   string          `json:"preferredMode"`
+	FavoriteFaction string          `json:"favoriteFaction"`
+	UnlockedCount   int             `json:"unlockedCount"`
+	TotalAgents     int             `json:"totalAgents"`
+	Agents          []StrinovaAgent `json:"agents"`
+}
+
 // GameDetail holds the complete payload for a game's detail view and API endpoint.
 type GameDetail struct {
 	Summary       GameSummary    `json:"summary"`

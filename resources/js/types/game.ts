@@ -1,4 +1,4 @@
-export type GameSlug = 'starsavior' | 'gf2' | 'endfield' | 'warthunder';
+export type GameSlug = 'starsavior' | 'gf2' | 'endfield' | 'warthunder' | 'strinova';
 
 export type PlayStatus = 'Active Main' | 'Daily Farming' | 'Story Catch-Up' | 'Seasonal Grind';
 
@@ -296,7 +296,39 @@ export interface WarThunderData {
     featuredVehicles: WarThunderVehicle[];
 }
 
-export type GameSpecificData = StarSaviorData | Gf2Data | EndfieldData | WarThunderData;
+export type StrinovaFaction = 'P.U.S' | 'The Scissors' | 'Urbino';
+
+export type StrinovaRole = 'Duelist' | 'Vanguard' | 'Controller' | 'Sentinel' | 'Support';
+
+export interface StrinovaAgent {
+    id: string;
+    name: string;
+    faction: StrinovaFaction;
+    role: StrinovaRole;
+    primaryWeapon: string;
+    weaponClass: string;
+    unlocked: boolean;
+    isMain: boolean;
+    bondLevel: number;
+    activeSkill: string;
+    passiveSkill: string;
+    ultimateSkill: string;
+    avatarUrl: string;
+    portraitUrl: string;
+}
+
+export interface StrinovaData {
+    kind: 'strinova';
+    accountLevel: number;
+    rankedTier: string;
+    preferredMode: string;
+    favoriteFaction: string;
+    unlockedCount: number;
+    totalAgents: number;
+    agents: StrinovaAgent[];
+}
+
+export type GameSpecificData = StarSaviorData | Gf2Data | EndfieldData | WarThunderData | StrinovaData;
 
 export interface GameDetail {
     summary: GameSummary;

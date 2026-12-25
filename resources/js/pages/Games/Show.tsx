@@ -12,6 +12,7 @@ import { EndfieldView } from '../../components/games/endfield/EndfieldView';
 import { Gf2View } from '../../components/games/gf2/Gf2View';
 import { StarSaviorArcanaTab } from '../../components/games/starsavior/StarSaviorArcanaTab';
 import { StarSaviorView } from '../../components/games/starsavior/StarSaviorView';
+import { StrinovaView } from '../../components/games/strinova/StrinovaView';
 import { WarThunderView } from '../../components/games/warthunder/WarThunderView';
 import { AppLayout } from '../../layouts/AppLayout';
 import type { GameDetail, GameShowPageProps, GameSpecificData, MediaAsset } from '../../types/game';
@@ -28,6 +29,8 @@ function getRosterCount(details: GameSpecificData): number {
             return details.operators.length;
         case 'warthunder':
             return details.featuredVehicles.length;
+        case 'strinova':
+            return details.agents.length;
     }
 }
 
@@ -46,6 +49,8 @@ function renderGameModule(
             return <EndfieldView data={details} mode={mode} accentHex={accentHex} onOpenMedia={onOpenMedia} />;
         case 'warthunder':
             return <WarThunderView data={details} mode={mode} accentHex={accentHex} onOpenMedia={onOpenMedia} />;
+        case 'strinova':
+            return <StrinovaView data={details} mode={mode} accentHex={accentHex} />;
     }
 }
 
@@ -69,9 +74,11 @@ function GameShowContent({ game }: { game: GameDetail }) {
               : undefined;
 
     const isStarSavior = details.kind === 'starsavior';
+    const rosterLabel =
+        details.kind === 'starsavior' ? 'Characters' : details.kind === 'strinova' ? 'Agents' : 'Roster / Lineup';
     const tabs: { key: DetailTab; label: string; badge?: string }[] = [
         { key: 'overview', label: 'Overview & Domain Stats' },
-        { key: 'roster', label: isStarSavior ? 'Characters' : 'Roster / Lineup', badge: String(rosterCount) },
+        { key: 'roster', label: rosterLabel, badge: String(rosterCount) },
         ...(isStarSavior
             ? [{ key: 'arcana' as DetailTab, label: 'Arcana', badge: String(details.arcanas.length) }]
             : []),

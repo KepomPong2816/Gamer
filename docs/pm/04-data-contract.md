@@ -12,8 +12,8 @@ Dokumen ini adalah kontrak mengikat antara **Backend (Laravel Go `0.x` / `v0.1.1
 
 | Method | URI | Nama Halaman Inertia (`resources/js/pages/...`) | Deskripsi | Error Handling |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/` | `"Dashboard"` (`Dashboard.tsx`) | Halaman utama menampilkan ringkasan agregat, 4 kartu game, dan timeline aktivitas terbaru. | `500` -> `"Error"` |
-| `GET` | `/games/{slug}` | `"Games/Show"` (`Games/Show.tsx`) | Halaman detail progres untuk salah satu dari 4 game valid (`starsavior`, `gf2`, `endfield`, `warthunder`). | Slug tidak valid -> HTTP `404` (`"Error"`) |
+| `GET` | `/` | `"Dashboard"` (`Dashboard.tsx`) | Halaman utama menampilkan ringkasan agregat, 5 kartu game, dan timeline aktivitas terbaru. | `500` -> `"Error"` |
+| `GET` | `/games/{slug}` | `"Games/Show"` (`Games/Show.tsx`) | Halaman detail progres untuk salah satu dari 5 game valid (`starsavior`, `gf2`, `endfield`, `warthunder`, `strinova`). | Slug tidak valid -> HTTP `404` (`"Error"`) |
 
 ### 1.2 Stateless API Routes & Health Check (Opsional / Debugging)
 
@@ -51,7 +51,7 @@ export interface NavGameItem {
 ## 3. TypeScript Interfaces (`resources/js/types/game.ts`)
 
 ```ts
-export type GameSlug = 'starsavior' | 'gf2' | 'endfield' | 'warthunder';
+export type GameSlug = 'starsavior' | 'gf2' | 'endfield' | 'warthunder' | 'strinova';
 
 export type PlayStatus =
     | 'Active Main'
@@ -339,11 +339,49 @@ export interface WarThunderData {
     featuredVehicles: WarThunderVehicle[];
 }
 
+export type StrinovaFaction = 'P.U.S' | 'The Scissors' | 'Urbino';
+
+export type StrinovaRole =
+    | 'Duelist'
+    | 'Vanguard'
+    | 'Controller'
+    | 'Sentinel'
+    | 'Support';
+
+export interface StrinovaAgent {
+    id: string;
+    name: string;
+    faction: StrinovaFaction;
+    role: StrinovaRole;
+    primaryWeapon: string;
+    weaponClass: string;
+    unlocked: boolean;
+    isMain: boolean;
+    bondLevel: number;
+    activeSkill: string;
+    passiveSkill: string;
+    ultimateSkill: string;
+    avatarUrl: string;
+    portraitUrl: string;
+}
+
+export interface StrinovaData {
+    kind: 'strinova';
+    accountLevel: number;
+    rankedTier: string;
+    preferredMode: string;
+    favoriteFaction: string;
+    unlockedCount: number;
+    totalAgents: number;
+    agents: StrinovaAgent[];
+}
+
 export type GameSpecificData =
     | StarSaviorData
     | Gf2Data
     | EndfieldData
-    | WarThunderData;
+    | WarThunderData
+    | StrinovaData;
 
 export interface GameDetail {
     summary: GameSummary;
@@ -556,4 +594,4 @@ export interface ErrorPageProps {
 
 1. Setiap penambahan atau penggantian nama field JSON wajib memperbarui dokumen ini terlebih dahulu.
 2. Backend (**Laravel Go `encoding/json`** dengan tag `` `json:"camelCase"` ``) dan Frontend (`resources/js/types/game.ts`) wajib menjaga kesamaan 100% pada properti wajib vs opsional (pointer `*string` / `*int` dengan `omitempty` di Go ↔ `?` di TypeScript).
-3. Nilai `details.kind` hanya boleh bernilai `"starsavior"`, `"gf2"`, `"endfield"`, atau `"warthunder"`.
+3. Nilai `details.kind` hanya boleh bernilai `"starsavior"`, `"gf2"`, `"endfield"`, `"warthunder"`, atau `"strinova"`.

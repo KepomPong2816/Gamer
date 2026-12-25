@@ -53,12 +53,13 @@ func TestSteamFullSyncEnrichesDashboardGameShowAndAPI(t *testing.T) {
 	fake := httpclienttest.New(client).
 		Respond("api.steampowered.com/IPlayerService/GetOwnedGames/*", httpclienttest.JSON(map[string]any{
 			"response": map[string]any{
-				"game_count": 4,
+				"game_count": 5,
 				"games": []map[string]any{
 					{"appid": 3609080, "name": "StarSavior", "playtime_forever": 3000, "playtime_2weeks": 240, "rtime_last_played": 1765238400},
 					{"appid": 3347400, "name": "GF2", "playtime_forever": 8040, "playtime_2weeks": 720, "rtime_last_played": 1765238400},
 					{"appid": 4732690, "name": "Endfield", "playtime_forever": 5400, "playtime_2weeks": 180, "rtime_last_played": 1765152000},
 					{"appid": 236390, "name": "War Thunder", "playtime_forever": 25800, "playtime_2weeks": 360, "rtime_last_played": 1765238400},
+					{"appid": 1282270, "name": "Strinova", "playtime_forever": 10200, "playtime_2weeks": 420, "rtime_last_played": 1765238400},
 				},
 			},
 		})).
@@ -159,8 +160,8 @@ func TestSteamFullSyncEnrichesDashboardGameShowAndAPI(t *testing.T) {
 		t.Fatalf("STEAM_API_KEY leaked into Games/Show response")
 	}
 
-	// 1 GetOwnedGames + 1 GetPlayerSummaries + 4 GetPlayerAchievements + 4 GetSchemaForGame + 1 screenshots = 11 requests.
-	fake.AssertSentCount(11)
+	// 1 GetOwnedGames + 1 GetPlayerSummaries + 5 GetPlayerAchievements + 5 GetSchemaForGame + 1 screenshots = 13 requests.
+	fake.AssertSentCount(13)
 
 	// Second detail and API calls should be served entirely from memory cache.
 	client.Get("/games/gf2").AssertOK()
@@ -174,7 +175,7 @@ func TestSteamFullSyncEnrichesDashboardGameShowAndAPI(t *testing.T) {
 		t.Fatalf("STEAM_API_KEY leaked into /api/games response")
 	}
 
-	fake.AssertSentCount(11)
+	fake.AssertSentCount(13)
 }
 
 func TestSteamPartialSyncWhenGameHasNoAchievements(t *testing.T) {

@@ -7,7 +7,7 @@ import { AppLayout } from '../layouts/AppLayout';
 import type { DashboardPageProps } from '../types/game';
 
 /**
- * Primary command center overview page displaying aggregate KPIs, 4 game cards, and activity timeline.
+ * Primary command center overview page displaying aggregate KPIs, tracked game cards, and activity timeline.
  */
 export default function Dashboard({ overview, games, recentActivities, steamProfile, steamSync }: DashboardPageProps) {
     return (
@@ -122,7 +122,7 @@ export default function Dashboard({ overview, games, recentActivities, steamProf
                     <KpiCard
                         label="Tracked Units"
                         value={overview.totalTrackedUnits}
-                        subtext="Savior, T-Doll, Operator & Vehicle"
+                        subtext="Savior, T-Doll, Operator, Vehicle & Agent"
                         accentHex="#EAB308"
                     />
                 </section>
@@ -139,7 +139,7 @@ export default function Dashboard({ overview, games, recentActivities, steamProf
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:[&>:last-child:nth-child(odd)]:col-span-2">
                         {games.map((game) => (
                             <Link
                                 key={game.slug}

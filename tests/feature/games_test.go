@@ -19,16 +19,16 @@ func TestDashboardRendersWithSharedPropsAndAggregates(t *testing.T) {
 		AssertOK().
 		AssertProp("appName", "Gamer Progress").
 		AssertProp("lastUpdated", data.LastUpdated).
-		AssertProp("overview.totalGames", 4).
+		AssertProp("overview.totalGames", 5).
 		AssertInertiaMatches(func(props *webtest.JSON) {
-			props.Count("navGames", 4).
-				Count("games", 4).
+			props.Count("navGames", 5).
+				Count("games", 5).
 				CountBetween("recentActivities", 1, 20).
 				Scope("overview", func(o *webtest.JSON) {
-					o.Equals("totalGames", 4).
+					o.Equals("totalGames", 5).
 						Where("averageCompletion", func(v int) bool { return v > 0 && v <= 100 }).
 						Where("totalMilestonesCompleted", func(v int) bool { return v > 0 }).
-						Where("totalTrackedUnits", func(v int) bool { return v >= 20 })
+						Where("totalTrackedUnits", func(v int) bool { return v >= 44 })
 				})
 		})
 
@@ -37,10 +37,10 @@ func TestDashboardRendersWithSharedPropsAndAggregates(t *testing.T) {
 	}
 }
 
-func TestAllFourGamePagesRenderWithMatchingKind(t *testing.T) {
+func TestAllFiveGamePagesRenderWithMatchingKind(t *testing.T) {
 	client := tests.New(t)
 
-	slugs := []string{"starsavior", "gf2", "endfield", "warthunder"}
+	slugs := []string{"starsavior", "gf2", "endfield", "warthunder", "strinova"}
 	for _, slug := range slugs {
 		res := client.Get("/games/"+slug).
 			AssertOK().
@@ -49,7 +49,7 @@ func TestAllFourGamePagesRenderWithMatchingKind(t *testing.T) {
 			AssertProp("game.summary.slug", slug).
 			AssertProp("game.details.kind", slug).
 			AssertInertiaMatches(func(props *webtest.JSON) {
-				props.Count("navGames", 4)
+				props.Count("navGames", 5)
 			})
 
 		if !strings.Contains(res.Body, "Games/Show") && !strings.Contains(res.Body, `Games\/Show`) {
@@ -84,9 +84,9 @@ func TestAPIEndpointsReturnCamelCaseJSON(t *testing.T) {
 
 	client.GetJSON("/api/games").
 		AssertOK().
-		AssertJSONCount("", 4)
+		AssertJSONCount("", 5)
 
-	for _, slug := range []string{"starsavior", "gf2", "endfield", "warthunder"} {
+	for _, slug := range []string{"starsavior", "gf2", "endfield", "warthunder", "strinova"} {
 		client.GetJSON("/api/games/"+slug).
 			AssertOK().
 			AssertJSONPath("summary.slug", slug).
@@ -154,6 +154,10 @@ func TestAllHardcodedAssetURLsExistAndAreServed(t *testing.T) {
 			for _, v := range d.FeaturedVehicles {
 				urls = append(urls, v.ImageURL)
 			}
+		case data.StrinovaData:
+			for _, a := range d.Agents {
+				urls = append(urls, a.AvatarURL, a.PortraitURL)
+			}
 		default:
 			t.Fatalf("unexpected details type %T for slug %s", g.Details, slug)
 		}
@@ -183,6 +187,7 @@ func TestAllHardcodedAssetURLsExistAndAreServed(t *testing.T) {
 		"/assets/games/gf2/exilium/images/logo-200.png",
 		"/assets/games/endfield/icons/favicon.ico",
 		"/assets/games/warthunder/images/favicon-32x32.png",
+		"/assets/games/strinova/icons/2605541d-f8b6-42a1-a0bb-9fd25f808c2f.ico",
 	} {
 		client.Get(sampleURL).AssertOK()
 	}

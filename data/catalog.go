@@ -17,6 +17,7 @@ func AllGames() []GameDetail {
 		gf2Game(),
 		endfieldGame(),
 		warThunderGame(),
+		strinovaGame(),
 	}
 }
 
@@ -114,6 +115,24 @@ func RecentActivities() []ActivityLog {
 			Date:     "2026-12-01",
 			Tag:      "Base",
 		},
+		{
+			ID:       "act-7",
+			GameSlug: "strinova",
+			GameName: "Strinova",
+			Title:    "Electron III Ranked Promotion",
+			Detail:   "Mencapai tier Electron III di mode Demolition bersama main roster P.U.S.",
+			Date:     "2026-12-07",
+			Tag:      "Ranked",
+		},
+		{
+			ID:       "act-8",
+			GameSlug: "strinova",
+			GameName: "Strinova",
+			Title:    "Full 24/24 Agent Roster Unlocked",
+			Detail:   "Seluruh 24 agen lintas faksi P.U.S, The Scissors, dan Urbino berhasil dibuka.",
+			Date:     "2026-12-05",
+			Tag:      "Roster",
+		},
 	}
 
 	sort.SliceStable(activities, func(i, j int) bool {
@@ -185,6 +204,8 @@ func countTrackedUnits(details any) int {
 		return len(d.Operators)
 	case WarThunderData:
 		return len(d.FeaturedVehicles)
+	case StrinovaData:
+		return len(d.Agents)
 	default:
 		return 0
 	}

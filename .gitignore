@@ -21,7 +21,7 @@ Thumbs.db
 /storage/framework/air-queue
 /public/assets/games/
 
-# Ignore all scraped game assets by default; allowlist ONLY the 89 assets referenced by the app
+# Ignore all scraped game assets by default; allowlist ONLY the assets referenced by the app
 
 # --- Endfield (28 used files) ---
 /Assets/Endfield/*
@@ -149,3 +149,49 @@ Thumbs.db
 !/Assets/WarThunder/videos/
 /Assets/WarThunder/videos/*
 !/Assets/WarThunder/videos/reel-2023.mp4
+
+# --- Strinova (35 used files: 11 base + 24 agents) ---
+/Assets/Strinova/*
+!/Assets/Strinova/agents/
+/Assets/Strinova/agents/*
+!/Assets/Strinova/agents/audrey.png
+!/Assets/Strinova/agents/bai-mo.png
+!/Assets/Strinova/agents/celestia.png
+!/Assets/Strinova/agents/chiyo.png
+!/Assets/Strinova/agents/cielle.png
+!/Assets/Strinova/agents/eika.png
+!/Assets/Strinova/agents/flavia.png
+!/Assets/Strinova/agents/fragrans.png
+!/Assets/Strinova/agents/fuchsia.png
+!/Assets/Strinova/agents/galatea.png
+!/Assets/Strinova/agents/kanami.png
+!/Assets/Strinova/agents/kokona.png
+!/Assets/Strinova/agents/lawine.png
+!/Assets/Strinova/agents/leona.png
+!/Assets/Strinova/agents/maddelena.png
+!/Assets/Strinova/agents/mara.png
+!/Assets/Strinova/agents/meredith.png
+!/Assets/Strinova/agents/michele.png
+!/Assets/Strinova/agents/ming.png
+!/Assets/Strinova/agents/nobunaga.png
+!/Assets/Strinova/agents/nora.png
+!/Assets/Strinova/agents/reiichi.png
+!/Assets/Strinova/agents/yugiri.png
+!/Assets/Strinova/agents/yvette.png
+!/Assets/Strinova/icons/
+/Assets/Strinova/icons/*
+!/Assets/Strinova/icons/2605541d-f8b6-42a1-a0bb-9fd25f808c2f.ico
+!/Assets/Strinova/images/
+/Assets/Strinova/images/*
+!/Assets/Strinova/images/1d50b87c-3e67-4d39-957b-52563896193e.jpg
+!/Assets/Strinova/images/430c6088-8945-4472-9f79-59a32875b96c.jpg
+!/Assets/Strinova/images/4d42c599-37e7-4790-a1af-7b272fe80b14.jpg
+!/Assets/Strinova/images/93d2b641-ffec-4629-81f4-7af46a679ca2.jpg
+!/Assets/Strinova/images/cd28efbb-9b32-4909-bdcd-83524d87a663.jpg
+!/Assets/Strinova/images/f0cb4426-b60d-44a5-a92a-bbefc83ce007.jpg
+!/Assets/Strinova/images/f2fa35f1-bb03-460a-a4f6-d28a1c6bbe55.jpg
+!/Assets/Strinova/images/logo-white.png
+!/Assets/Strinova/videos/
+/Assets/Strinova/videos/*
+!/Assets/Strinova/videos/8c5ac0e8-cd35-452c-b722-1051fa55c74d.mp4
+!/Assets/Strinova/videos/b2de162f-6118-43dc-bd16-8445e1f937a7.mp4

@@ -58,6 +58,7 @@ jobs:
           ln -sfn "$PWD/Assets/GirlFrontline2" public/assets/games/gf2
           ln -sfn "$PWD/Assets/Endfield" public/assets/games/endfield
           ln -sfn "$PWD/Assets/WarThunder" public/assets/games/warthunder
+          ln -sfn "$PWD/Assets/Strinova" public/assets/games/strinova
 
       - name: Vet Go code
         run: go vet ./...
