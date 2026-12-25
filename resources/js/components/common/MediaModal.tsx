@@ -2,8 +2,12 @@ import { useEffect } from 'react';
 import type { MediaAsset } from '../../types/game';
 import { MediaImage } from './MediaImage';
 
+export interface ModalMediaAsset extends MediaAsset {
+    sourceUrl?: string;
+}
+
 interface MediaModalProps {
-    asset: MediaAsset | null;
+    asset: ModalMediaAsset | null;
     onClose: () => void;
     accentHex?: string;
 }
@@ -105,9 +109,19 @@ export function MediaModal({ asset, onClose, accentHex = '#38BDF8' }: MediaModal
                     )}
                 </div>
 
-                {asset.caption && (
-                    <div className="border-t border-white/10 bg-slate-900/90 px-5 py-3 text-xs text-slate-300">
-                        {asset.caption}
+                {(asset.caption || asset.sourceUrl) && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-slate-900/90 px-5 py-3 text-xs text-slate-300">
+                        <p className="min-w-0 flex-1">{asset.caption ?? ''}</p>
+                        {asset.sourceUrl && (
+                            <a
+                                href={asset.sourceUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="shrink-0 font-semibold text-sky-300 transition hover:text-sky-200 focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:outline-none"
+                            >
+                                View on Steam ↗
+                            </a>
+                        )}
                     </div>
                 )}
             </div>

@@ -14,6 +14,7 @@ func gf2Game() GameDetail {
 			CurrentObjective:  "Push Neural Helix Stage 6 untuk Squad Utama",
 			LastPlayed:        "2026-12-06",
 			HoursPlayed:       intPtr(132),
+			SteamAppID:        intPtr(3347400),
 			HeroImageURL:      "/assets/games/gf2/exilium/images/loading-bg_f4ad41e9c5.jpg",
 			LogoURL:           "/assets/games/gf2/exilium/images/GF2EXILIUM_c97e91ecec.png",
 			IconURL:           "/assets/games/gf2/exilium/images/logo-200.png",

@@ -2,6 +2,8 @@
 
 Dokumen ini adalah kontrak mengikat antara **Backend (Laravel Go `0.x` / `v0.1.1`)** dan **Frontend (Inertia + React + TypeScript)**. Seluruh nama rute, nama komponen Inertia, dan struktur JSON wajib mengikuti spesifikasi di bawah ini menggunakan format penamaan **`camelCase`**.
 
+*(Revisi v1.1 — `CR-001`: Menambahkan field opsional Steam Web API secara backward-compatible; lihat spesifikasi teknis lengkap di [06-steam-integration-spec.md](06-steam-integration-spec.md).)*
+
 ---
 
 ## 1. Peta Routing & Halaman Inertia
@@ -92,6 +94,59 @@ export interface GameTheme {
     heroOverlayClass: string;
 }
 
+export interface SteamAchievementSummary {
+    unlocked: number;
+    total: number;
+    percent: number; // 0 - 100
+}
+
+export type SteamSyncStatus = 'synced' | 'partial' | 'fallback' | 'disabled';
+
+export interface SteamProfile {
+    steamId: string;
+    personaName: string;
+    avatarUrl: string;
+    profileUrl: string;
+    currentGame?: string;
+}
+
+export interface SteamSyncMeta {
+    status: SteamSyncStatus;
+    syncedAt?: string; // ISO timestamp atau "YYYY-MM-DD HH:mm"
+    message?: string;
+}
+
+export interface SteamAchievement {
+    apiName: string;
+    name: string;
+    description: string;
+    achieved: boolean;
+    unlockedAt?: string; // Format "YYYY-MM-DD" jika achieved=true
+    iconUrl?: string;
+    iconGrayUrl?: string;
+}
+
+export interface SteamScreenshot {
+    id: string;
+    imageUrl: string;
+    thumbnailUrl?: string;
+    title?: string;
+    sourceUrl?: string;
+}
+
+export interface SteamGameData {
+    appId: number;
+    storeUrl: string;
+    status: SteamSyncStatus;
+    syncedAt?: string;
+    totalHours?: number;
+    recentHours?: number;
+    lastPlayed?: string;
+    achievements: SteamAchievement[];
+    achievementSummary?: SteamAchievementSummary;
+    screenshots: SteamScreenshot[];
+}
+
 export interface GameSummary {
     slug: GameSlug;
     name: string;
@@ -104,6 +159,9 @@ export interface GameSummary {
     currentObjective: string;
     lastPlayed: string;        // Format "YYYY-MM-DD"
     hoursPlayed?: number;
+    steamAppId?: number;
+    recentHoursPlayed?: number;
+    achievementSummary?: SteamAchievementSummary;
     heroImageUrl: string;
     logoUrl: string;
     iconUrl: string;
@@ -115,6 +173,42 @@ export interface GameSummary {
 }
 
 // --- Modul Spesifik per Game (Discriminated Union) ---
+
+export interface StarSaviorStats {
+    atk?: number;
+    hp?: number;
+    def?: number;
+    spd?: number;
+    critRate?: string;
+    critDmg?: string;
+    effectHit?: string;
+    effectRes?: string;
+}
+
+export interface StarSaviorSkill {
+    slot: 'Unique Passive' | 'Basic Skill' | 'Special Skill' | 'Ultimate Skill';
+    name?: string;
+    level?: number;
+}
+
+export interface StarSaviorArchive {
+    grade?: string;
+    power?: number;
+    sb?: number;
+    se?: number;
+    sg?: number;
+    c?: number;
+    e?: number;
+}
+
+export interface StarSaviorGearSlot {
+    slot: string;
+    label?: string;
+    tier?: string;
+    enhance?: string;
+    setName?: string;
+    equipped: boolean;
+}
 
 export interface StarSaviorUnit {
     id: string;
@@ -128,6 +222,37 @@ export interface StarSaviorUnit {
     thumbnailUrl: string;
     standImageUrl: string;
     backImageUrl: string;
+    title?: string;
+    attribute?: string; // 'Sun' | 'Moon' | 'Star' | 'Order' | 'Chaos'
+    element?: string;   // Alias kompatibilitas dengan attribute
+    stars?: number;     // Limit Break: 0 - 3
+    stellarSigil?: number; // Stellar Sigil: 0 - 7 (+2% ATK/HP/DEF per stage)
+    starLink?: boolean;
+    combatPower?: number;
+    resonance?: number;
+    affectionLevel?: number;
+    stats?: StarSaviorStats;
+    skills?: StarSaviorSkill[];
+    stellarArchive?: StarSaviorArchive;
+    gear?: StarSaviorGearSlot[];
+    gearSets?: string[]; // Hingga 3 Gear Set aktif (contoh: 'Insight Set', 'Valor Set')
+}
+
+export interface StarSaviorArcana {
+    id: string;
+    name: string;
+    level?: number;
+    breakLimit: number; // 0 - 3
+    imageUrl?: string;
+    notes?: string;
+}
+
+export interface StarSaviorExcelMeta {
+    path: string;
+    loaded: boolean;
+    loadedAt?: string;
+    characterCount: number;
+    arcanaCount: number;
 }
 
 export interface StarSaviorData {
@@ -137,6 +262,8 @@ export interface StarSaviorData {
     activeEventName: string;
     activeEventBannerUrl: string;
     saviors: StarSaviorUnit[];
+    arcanas: StarSaviorArcana[];
+    excelSource?: StarSaviorExcelMeta;
 }
 
 export interface Gf2Doll {
@@ -226,6 +353,7 @@ export interface GameDetail {
     milestones: Milestone[];
     gallery: MediaAsset[];
     details: GameSpecificData;
+    steam?: SteamGameData;
 }
 
 // --- Page Props ---
@@ -239,6 +367,8 @@ export interface DashboardPageProps {
     };
     games: GameSummary[];
     recentActivities: ActivityLog[];
+    steamProfile?: SteamProfile;
+    steamSync?: SteamSyncMeta;
 }
 
 export interface GameShowPageProps {
@@ -379,6 +509,40 @@ export interface ErrorPageProps {
           "avatarUrl": "/assets/games/gf2/exilium/images/head-Faelynn_37f8802e09.png",
           "portraitUrl": "/assets/games/gf2/exilium/images/ilus-Faelynn_af5b1e9b65.png",
           "previewVideoUrl": "/assets/games/gf2/exilium/videos/roles-video-Faelynn_d4f9660d30.mp4"
+        }
+      ]
+    },
+    "steam": {
+      "appId": 3347400,
+      "storeUrl": "https://store.steampowered.com/app/3347400/",
+      "status": "synced",
+      "syncedAt": "2026-12-10 09:15",
+      "totalHours": 134,
+      "recentHours": 12,
+      "lastPlayed": "2026-12-09",
+      "achievementSummary": {
+        "unlocked": 18,
+        "total": 32,
+        "percent": 56
+      },
+      "achievements": [
+        {
+          "apiName": "ACH_ELMO_FIRST_SORTIE",
+          "name": "Elmo Awakens",
+          "description": "Complete the prologue tactical operation.",
+          "achieved": true,
+          "unlockedAt": "2026-10-14",
+          "iconUrl": "https://steamcdn-a.akamaihd.net/steamcommunity/public/images/apps/3347400/icon.jpg",
+          "iconGrayUrl": "https://steamcdn-a.akamaihd.net/steamcommunity/public/images/apps/3347400/icongray.jpg"
+        }
+      ],
+      "screenshots": [
+        {
+          "id": "3399112200",
+          "imageUrl": "https://images.steamusercontent.com/ugc/.../",
+          "thumbnailUrl": "https://images.steamusercontent.com/ugc/.../",
+          "title": "Elmo Squad Sortie",
+          "sourceUrl": "https://steamcommunity.com/sharedfiles/filedetails/?id=3399112200"
         }
       ]
     }

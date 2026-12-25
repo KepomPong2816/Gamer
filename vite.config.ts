@@ -14,7 +14,7 @@ export default defineConfig({
         printWidth: 120,
         tabWidth: 4,
         singleQuote: true,
-        ignorePatterns: ['**/*.md', 'resources/views/**', 'Assets/**'],
+        ignorePatterns: ['**/*.md', 'resources/views/**', 'Assets/**', '.github/**'],
     },
     plugins: lazyPlugins(() => [
         laravel({

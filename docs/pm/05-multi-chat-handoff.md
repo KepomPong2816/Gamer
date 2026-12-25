@@ -103,3 +103,58 @@ Task Selesai: (misal BE-01..BE-08 atau FE-01..FE-07)
 Status Verifikasi: (hasil `go test ./...` atau `npm run check`)
 Usulan Perubahan Kontrak / Blocker (jika ada): ...
 ```
+
+---
+
+## 6. Change Request CR-001: Integrasi Steam Web API (Hybrid Standard + Screenshots)
+
+Kontrak data di [04-data-contract.md](04-data-contract.md) v1.1 dan spesifikasi di [06-steam-integration-spec.md](06-steam-integration-spec.md) bersifat **strictly additive (backward-compatible)**, sehingga **Chat Backend** dan **Chat Frontend** dapat langsung mengerjakan CR-001 secara **paralel**.
+
+### 6.1 Prompt CR-001 untuk **Chat Backend**
+```text
+Ada Change Request resmi dari PM (CR-001): **Integrasi Steam Web API (Hybrid Standard + Public Screenshots)** untuk seluruh 4 game (`starsavior`: 3609080, `gf2` Darkwinter: 3347400, `endfield`: 4732690, `warthunder`: 236390).
+
+Baca dokumen acuan wajib sebelum mulai:
+1. Spesifikasi Steam CR-001: `d:\MyProject\Gamer\docs\pm\06-steam-integration-spec.md`
+2. Kontrak Data v1.1: `d:\MyProject\Gamer\docs\pm\04-data-contract.md`
+3. Referensi Laravel Go HTTP Client & Cache: `d:\MyProject\Dokumentasi Laravel\GO-0.x\05-digging-deeper\08-http-client.md` dan `02-cache.md`
+4. Referensi Services: `d:\MyProject\Dokumentasi Laravel\GO-0.x\02-architecture-concepts\02-services.md`
+
+Aturan File Ownership:
+- Kamu HANYA mengelola file backend: `.env.example`, `bootstrap/app.go`, `services/`, `steam/` (package baru), `data/`, `handlers/`, dan `tests/`.
+- JANGAN menyentuh `resources/js/` atau `resources/css/`.
+- Jangan pernah membocorkan `STEAM_API_KEY` ke Inertia props atau `/api/*`.
+
+Tugas Implementasi CR-001 Backend:
+1. Update `data/types.go` sesuai Kontrak Data v1.1 (tambahkan `SteamAppID`, `RecentHoursPlayed`, `AchievementSummary` pada `GameSummary`; `Steam *SteamGameData` pada `GameDetail`; `SteamProfile`, `SteamSyncMeta`, `SteamAchievement`, `SteamScreenshot`; serta isi `SteamAppID` di 4 file `data/*.go`).
+2. Buat package `steam/` (`types.go`, `client.go`, `screenshots.go`) menggunakan `httpclient.BaseURL(...)` + `cache.Remember` (`memory` TTL dari `STEAM_CACHE_TTL_MINUTES`), timeout dari `STEAM_HTTP_TIMEOUT_SECONDS`, dan graceful fallback jika env kosong / API error / profil privat.
+3. Wire `Steam *steam.Client` ke `services/services.go` dan daftarkan `Services: services.New` di `bootstrap/app.go`.
+4. Update `handlers/dashboard/dashboard.go`, `handlers/games/games.go`, dan `handlers/api/games.go` untuk meng-enrich data hardcoded dengan data live Steam dari `services.From(r).Steam`.
+5. Update `.env.example` (dan tambahkan key placeholder di `.env` tanpa menghapus `APP_KEY`), set `STEAM_API_KEY=""` dan `STEAM_ID=""` di `tests/tests.go` agar test lama tetap offline, lalu tambahkan `tests/feature/steam_test.go` menggunakan `httpclienttest.New(client)` untuk menguji skenario synced, partial, dan error fallback.
+6. Pastikan `go vet ./...` dan `go test ./...` lulus 100%.
+```
+
+### 6.2 Prompt CR-001 untuk **Chat Frontend**
+```text
+Ada Change Request resmi dari PM (CR-001): **Integrasi Steam Web API (Hybrid Standard + Public Screenshots)** dengan penambahan field opsional di Kontrak Data v1.1.
+
+Baca dokumen acuan wajib sebelum mulai:
+1. Kontrak Data v1.1: `d:\MyProject\Gamer\docs\pm\04-data-contract.md`
+2. Spesifikasi Steam CR-001 (Bagian 5 — UI Frontend): `d:\MyProject\Gamer\docs\pm\06-steam-integration-spec.md`
+
+Aturan File Ownership:
+- Kamu HANYA mengelola file frontend di `resources/js/` dan `resources/css/`.
+- JANGAN menyentuh file `.go`, `bootstrap/`, `services/`, `steam/`, `data/`, atau `tests/` Go.
+- Semua field Steam bersifat opsional (`?`) dan bisa bernilai kosong/undefined saat `status: "disabled"` atau `"fallback"`. Pastikan UI tetap tampil rapi tanpa crash jika data Steam belum tersedia.
+
+Tugas Implementasi CR-001 Frontend:
+1. Update `resources/js/types/game.ts` sesuai Kontrak Data v1.1 (`SteamProfile`, `SteamSyncMeta`, `SteamAchievementSummary`, `SteamAchievement`, `SteamScreenshot`, `SteamGameData`, serta field tambahan di `GameSummary`, `GameDetail`, dan `DashboardPageProps`).
+2. Update `resources/js/pages/Dashboard.tsx`:
+   - Tampilkan pill profil Steam ringkas (avatar, `personaName`, status sinkronisasi) di bagian header Hero bila `steamProfile` tersedia.
+   - Tampilkan chip progres achievement (`unlocked/total`) dan badge jam main 2 minggu terakhir (`recentHoursPlayed`) pada game card bila tersedia.
+3. Update `resources/js/pages/Games/Show.tsx` dan komponen pendukung:
+   - Tambahkan tombol link `"Open on Steam"` di Hero Header menggunakan `game.steam?.storeUrl`.
+   - Tambahkan tab **"Achievements"** (progress bar ringkas, filter `All / Unlocked / Locked`, search bar, grid ikon berwarna/grayscale + tanggal unlock, serta empty state ramah jika kosong/disabled).
+   - Pada tab **"Media Gallery"**, tampilkan sub-bagian **"Steam Community Screenshots"** jika `game.steam?.screenshots` tersedia (terhubung ke lightbox `MediaModal` + link ke `sourceUrl`).
+4. Pastikan `npm run check` (`vp check`) dan `npm run build` lulus tanpa warning/error.
+```

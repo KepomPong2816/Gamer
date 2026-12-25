@@ -6,11 +6,14 @@ import (
 	"go.laravel.com/web"
 
 	"app/data"
+	"app/services"
 )
 
 // Index returns JSON summaries for all tracked games.
 func Index(r *web.Request) *web.Response {
-	return web.JSON(data.AllSummaries())
+	summaries, _, _ := services.From(r).Steam.EnrichSummaries(r, data.AllSummaries())
+
+	return web.JSON(summaries)
 }
 
 // Show returns the full JSON payload for a single game slug, or 404 when unknown.
@@ -19,6 +22,8 @@ func Show(r *web.Request) *web.Response {
 	if !ok {
 		return web.Abort(http.StatusNotFound)
 	}
+
+	game = services.From(r).Steam.EnrichGameDetail(r, game)
 
 	return web.JSON(game)
 }

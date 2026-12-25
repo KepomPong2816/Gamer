@@ -24,7 +24,8 @@ docs/
 │   ├── 02-architecture-and-framework-adr.md   # ADR-001: Accepted — Laravel Go (0.x / v0.1.1)
 │   ├── 03-roadmap-and-tasks.md                # Timeline Sprint, RACI, Parallel Execution, & Risk Register
 │   ├── 04-data-contract.md                    # Single Source of Truth: Routes, Props Schema, & Sample JSON
-│   └── 05-multi-chat-handoff.md               # Aturan 3 Chat Terpisah, Ownership Matrix, & Prompt Kickoff
+│   ├── 05-multi-chat-handoff.md               # Aturan 3 Chat Terpisah, Ownership Matrix, & Prompt Kickoff
+│   └── 06-steam-integration-spec.md           # CR-001: Spesifikasi Hybrid Steam Web API & Screenshots
 ├── frontend/                                  # Dokumen Role Frontend (Inertia + React + TS + Tailwind)
 │   ├── 01-frontend-architecture.md            # Struktur Folder, Routing Inertia, & Pola Komponen
 │   ├── 02-ui-ux-and-design-system.md          # Design System, Tema per Game, Wireframe, & UX Media
@@ -48,6 +49,7 @@ Mulai dari sini untuk memahami cakupan produk, keputusan teknis, jadwal pengerja
 - [Delivery Roadmap, RACI & Risk Register](pm/03-roadmap-and-tasks.md)
 - [Data Contract (Single Source of Truth)](pm/04-data-contract.md)
 - [Multi-Chat Handoff & Prompt Kickoff](pm/05-multi-chat-handoff.md)
+- [Steam Web API Integration Spec (CR-001)](pm/06-steam-integration-spec.md)
 
 ### 2. Frontend Engineer
 Fokus pada pembangunan UI responsif berbasis **Inertia + React + TypeScript + Tailwind CSS** menggunakan aset lokal yang sudah dikurasi:

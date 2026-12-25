@@ -14,6 +14,7 @@ func warThunderGame() GameDetail {
 			CurrentObjective:  "Spade Lineup Top-Tier Aviation & Unlock Rank VI Ground",
 			LastPlayed:        "2026-12-06",
 			HoursPlayed:       intPtr(420),
+			SteamAppID:        intPtr(236390),
 			HeroImageURL:      "/assets/games/warthunder/images/opengraph-wt.jpg",
 			LogoURL:           "/assets/games/warthunder/icons/logo-warthunder-new.svg",
 			IconURL:           "/assets/games/warthunder/images/favicon-32x32.png",

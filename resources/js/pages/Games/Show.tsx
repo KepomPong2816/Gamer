@@ -3,16 +3,20 @@ import { useState } from 'react';
 import { MediaGallery } from '../../components/common/MediaGallery';
 import { MediaImage } from '../../components/common/MediaImage';
 import { MediaModal } from '../../components/common/MediaModal';
+import type { ModalMediaAsset } from '../../components/common/MediaModal';
 import { MilestoneList } from '../../components/common/MilestoneList';
 import { ProgressBar } from '../../components/common/ProgressBar';
+import { SteamAchievementsSection } from '../../components/common/SteamAchievementsSection';
+import { SteamScreenshotsSection } from '../../components/common/SteamScreenshotsSection';
 import { EndfieldView } from '../../components/games/endfield/EndfieldView';
 import { Gf2View } from '../../components/games/gf2/Gf2View';
+import { StarSaviorArcanaTab } from '../../components/games/starsavior/StarSaviorArcanaTab';
 import { StarSaviorView } from '../../components/games/starsavior/StarSaviorView';
 import { WarThunderView } from '../../components/games/warthunder/WarThunderView';
 import { AppLayout } from '../../layouts/AppLayout';
 import type { GameDetail, GameShowPageProps, GameSpecificData, MediaAsset } from '../../types/game';
 
-type DetailTab = 'overview' | 'roster' | 'milestones' | 'gallery';
+type DetailTab = 'overview' | 'roster' | 'arcana' | 'milestones' | 'achievements' | 'gallery';
 
 function getRosterCount(details: GameSpecificData): number {
     switch (details.kind) {
@@ -47,18 +51,33 @@ function renderGameModule(
 
 function GameShowContent({ game }: { game: GameDetail }) {
     const [activeTab, setActiveTab] = useState<DetailTab>('overview');
-    const [activeMedia, setActiveMedia] = useState<MediaAsset | null>(null);
+    const [activeMedia, setActiveMedia] = useState<ModalMediaAsset | null>(null);
 
-    const { summary, description, heroVideoUrl, heroPosterUrl, milestones, gallery, details } = game;
+    const { summary, description, heroVideoUrl, heroPosterUrl, milestones, gallery, details, steam } = game;
     const accentHex = summary.theme.primaryHex;
     const completedMilestones = milestones.filter((item) => item.completed).length;
     const rosterCount = getRosterCount(details);
+    const steamAchievements = steam?.achievements ?? [];
+    const steamScreenshots = steam?.screenshots ?? [];
 
+    const achievementSummary = steam?.achievementSummary ?? summary.achievementSummary;
+    const achievementBadge =
+        achievementSummary && achievementSummary.total > 0
+            ? `${achievementSummary.unlocked}/${achievementSummary.total}`
+            : steamAchievements.length > 0
+              ? `${steamAchievements.filter((item) => item.achieved).length}/${steamAchievements.length}`
+              : undefined;
+
+    const isStarSavior = details.kind === 'starsavior';
     const tabs: { key: DetailTab; label: string; badge?: string }[] = [
         { key: 'overview', label: 'Overview & Domain Stats' },
-        { key: 'roster', label: 'Roster / Lineup', badge: String(rosterCount) },
+        { key: 'roster', label: isStarSavior ? 'Characters' : 'Roster / Lineup', badge: String(rosterCount) },
+        ...(isStarSavior
+            ? [{ key: 'arcana' as DetailTab, label: 'Arcana', badge: String(details.arcanas.length) }]
+            : []),
         { key: 'milestones', label: 'Milestones', badge: `${completedMilestones}/${milestones.length}` },
-        { key: 'gallery', label: 'Media Gallery', badge: String(gallery.length) },
+        { key: 'achievements', label: 'Achievements', badge: achievementBadge },
+        { key: 'gallery', label: 'Media Gallery', badge: String(gallery.length + steamScreenshots.length) },
     ];
 
     const openHeroVideo = () => {
@@ -107,6 +126,17 @@ function GameShowContent({ game }: { game: GameDetail }) {
                             >
                                 {summary.status}
                             </span>
+
+                            {steam?.storeUrl && (
+                                <a
+                                    href={steam.storeUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-slate-950/75 px-3.5 py-1 text-xs font-semibold text-slate-100 backdrop-blur-md transition hover:border-white/40 hover:bg-slate-900 focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:outline-none"
+                                >
+                                    Open on Steam ↗
+                                </a>
+                            )}
 
                             {heroVideoUrl && (
                                 <button
@@ -162,6 +192,11 @@ function GameShowContent({ game }: { game: GameDetail }) {
                             {summary.hoursPlayed !== undefined && (
                                 <span className="rounded-lg border border-white/10 bg-slate-950/75 px-2.5 py-1 font-mono tabular-nums">
                                     {summary.hoursPlayed}h Played
+                                </span>
+                            )}
+                            {summary.recentHoursPlayed !== undefined && summary.recentHoursPlayed > 0 && (
+                                <span className="rounded-lg border border-sky-400/30 bg-sky-500/15 px-2.5 py-1 font-mono font-semibold text-sky-300 tabular-nums">
+                                    +{summary.recentHoursPlayed}h (2 wks)
                                 </span>
                             )}
                             <span className="rounded-lg border border-white/10 bg-slate-950/75 px-2.5 py-1 font-mono tabular-nums">
@@ -252,10 +287,32 @@ function GameShowContent({ game }: { game: GameDetail }) {
 
             {activeTab === 'roster' && renderGameModule(details, 'roster', accentHex, setActiveMedia)}
 
+            {activeTab === 'arcana' && details.kind === 'starsavior' && (
+                <StarSaviorArcanaTab
+                    arcanas={details.arcanas}
+                    accentHex={accentHex}
+                    excelSource={details.excelSource}
+                />
+            )}
+
             {activeTab === 'milestones' && <MilestoneList milestones={milestones} accentHex={accentHex} />}
 
+            {activeTab === 'achievements' && (
+                <SteamAchievementsSection steam={steam} gameName={summary.name} accentHex={accentHex} />
+            )}
+
             {activeTab === 'gallery' && (
-                <MediaGallery items={gallery} onSelect={setActiveMedia} accentHex={accentHex} />
+                <div className="space-y-8">
+                    <MediaGallery items={gallery} onSelect={setActiveMedia} accentHex={accentHex} />
+                    {steamScreenshots.length > 0 && (
+                        <SteamScreenshotsSection
+                            screenshots={steamScreenshots}
+                            gameName={summary.name}
+                            accentHex={accentHex}
+                            onSelect={setActiveMedia}
+                        />
+                    )}
+                </div>
             )}
 
             <MediaModal asset={activeMedia} onClose={() => setActiveMedia(null)} accentHex={accentHex} />

@@ -14,6 +14,7 @@ func endfieldGame() GameDetail {
 			CurrentObjective:  "Optimasi AIC Grid Tier 4 & Valley IV Survey",
 			LastPlayed:        "2026-12-06",
 			HoursPlayed:       intPtr(86),
+			SteamAppID:        intPtr(4732690),
 			HeroImageURL:      "/assets/games/endfield/images/content.ec029983.jpg",
 			LogoURL:           "/assets/games/endfield/images/logo.fc8e2a3c.png",
 			IconURL:           "/assets/games/endfield/icons/favicon.ico",

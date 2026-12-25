@@ -55,49 +55,184 @@ type HighlightStat struct {
 	Value string `json:"value"`
 }
 
+// SteamAchievementSummary represents unlocked vs total Steam achievements for a game.
+type SteamAchievementSummary struct {
+	Unlocked int `json:"unlocked"`
+	Total    int `json:"total"`
+	Percent  int `json:"percent"`
+}
+
+// SteamProfile represents public Steam player profile metadata shown on the Dashboard.
+type SteamProfile struct {
+	SteamID     string  `json:"steamId"`
+	PersonaName string  `json:"personaName"`
+	AvatarURL   string  `json:"avatarUrl"`
+	ProfileURL  string  `json:"profileUrl"`
+	CurrentGame *string `json:"currentGame,omitempty"`
+}
+
+// SteamSyncMeta communicates Steam Web API sync status and timestamp without exposing secrets.
+type SteamSyncMeta struct {
+	Status   string  `json:"status"`
+	SyncedAt *string `json:"syncedAt,omitempty"`
+	Message  *string `json:"message,omitempty"`
+}
+
+// SteamAchievement represents a single Steam achievement merged with game schema metadata.
+type SteamAchievement struct {
+	APIName     string  `json:"apiName"`
+	Name        string  `json:"name"`
+	Description string  `json:"description"`
+	Achieved    bool    `json:"achieved"`
+	UnlockedAt  *string `json:"unlockedAt,omitempty"`
+	IconURL     *string `json:"iconUrl,omitempty"`
+	IconGrayURL *string `json:"iconGrayUrl,omitempty"`
+}
+
+// SteamScreenshot represents a public screenshot entry fetched from Steam Community.
+type SteamScreenshot struct {
+	ID           string  `json:"id"`
+	ImageURL     string  `json:"imageUrl"`
+	ThumbnailURL *string `json:"thumbnailUrl,omitempty"`
+	Title        *string `json:"title,omitempty"`
+	SourceURL    *string `json:"sourceUrl,omitempty"`
+}
+
+// SteamGameData holds live Steam enrichment data attached to a GameDetail response.
+type SteamGameData struct {
+	AppID              int                      `json:"appId"`
+	StoreURL           string                   `json:"storeUrl"`
+	Status             string                   `json:"status"`
+	SyncedAt           *string                  `json:"syncedAt,omitempty"`
+	TotalHours         *int                     `json:"totalHours,omitempty"`
+	RecentHours        *int                     `json:"recentHours,omitempty"`
+	LastPlayed         *string                  `json:"lastPlayed,omitempty"`
+	Achievements       []SteamAchievement       `json:"achievements"`
+	AchievementSummary *SteamAchievementSummary `json:"achievementSummary,omitempty"`
+	Screenshots        []SteamScreenshot        `json:"screenshots"`
+}
+
 // GameSummary holds top-level metadata and summary metrics for a tracked game.
 type GameSummary struct {
-	Slug              string          `json:"slug"`
-	Name              string          `json:"name"`
-	ShortName         string          `json:"shortName"`
-	Genre             string          `json:"genre"`
-	Platform          string          `json:"platform"`
-	Status            string          `json:"status"`
-	AccountRankLabel  string          `json:"accountRankLabel"`
-	CompletionPercent int             `json:"completionPercent"`
-	CurrentObjective  string          `json:"currentObjective"`
-	LastPlayed        string          `json:"lastPlayed"`
-	HoursPlayed       *int            `json:"hoursPlayed,omitempty"`
-	HeroImageURL      string          `json:"heroImageUrl"`
-	LogoURL           string          `json:"logoUrl"`
-	IconURL           string          `json:"iconUrl"`
-	Theme             GameTheme       `json:"theme"`
-	HighlightStats    []HighlightStat `json:"highlightStats"`
+	Slug               string                   `json:"slug"`
+	Name               string                   `json:"name"`
+	ShortName          string                   `json:"shortName"`
+	Genre              string                   `json:"genre"`
+	Platform           string                   `json:"platform"`
+	Status             string                   `json:"status"`
+	AccountRankLabel   string                   `json:"accountRankLabel"`
+	CompletionPercent  int                      `json:"completionPercent"`
+	CurrentObjective   string                   `json:"currentObjective"`
+	LastPlayed         string                   `json:"lastPlayed"`
+	HoursPlayed        *int                     `json:"hoursPlayed,omitempty"`
+	SteamAppID         *int                     `json:"steamAppId,omitempty"`
+	RecentHoursPlayed  *int                     `json:"recentHoursPlayed,omitempty"`
+	AchievementSummary *SteamAchievementSummary `json:"achievementSummary,omitempty"`
+	HeroImageURL       string                   `json:"heroImageUrl"`
+	LogoURL            string                   `json:"logoUrl"`
+	IconURL            string                   `json:"iconUrl"`
+	Theme              GameTheme                `json:"theme"`
+	HighlightStats     []HighlightStat          `json:"highlightStats"`
+}
+
+// StarSaviorStats holds optional core combat stats displayed on the Default tab of the character modal.
+type StarSaviorStats struct {
+	ATK       *int    `json:"atk,omitempty"`
+	HP        *int    `json:"hp,omitempty"`
+	DEF       *int    `json:"def,omitempty"`
+	SPD       *int    `json:"spd,omitempty"`
+	CritRate  *string `json:"critRate,omitempty"`
+	CritDmg   *string `json:"critDmg,omitempty"`
+	EffectHit *string `json:"effectHit,omitempty"`
+	EffectRes *string `json:"effectRes,omitempty"`
+}
+
+// StarSaviorSkill represents one of the 4 character skills shown in the Skills tab.
+type StarSaviorSkill struct {
+	Slot  string  `json:"slot"`
+	Name  *string `json:"name,omitempty"`
+	Level *int    `json:"level,omitempty"`
+}
+
+// StarSaviorArchive holds Stellar Archive summary grade, power, and 5 Journey stat pillars.
+type StarSaviorArchive struct {
+	Grade *string `json:"grade,omitempty"`
+	Power *int    `json:"power,omitempty"`
+	SB    *int    `json:"sb,omitempty"`
+	SE    *int    `json:"se,omitempty"`
+	SG    *int    `json:"sg,omitempty"`
+	C     *int    `json:"c,omitempty"`
+	E     *int    `json:"e,omitempty"`
+}
+
+// StarSaviorGearSlot represents one of the 6 equipment slots on a StarSavior character.
+type StarSaviorGearSlot struct {
+	Slot     string  `json:"slot"`
+	Label    *string `json:"label,omitempty"`
+	Tier     *string `json:"tier,omitempty"`
+	Enhance  *string `json:"enhance,omitempty"`
+	SetName  *string `json:"setName,omitempty"`
+	Equipped bool    `json:"equipped"`
 }
 
 // StarSaviorUnit represents a StarSavior roster character.
 type StarSaviorUnit struct {
-	ID            string `json:"id"`
-	Name          string `json:"name"`
-	Role          string `json:"role"`
-	Rarity        string `json:"rarity"`
-	Level         int    `json:"level"`
-	MaxLevel      int    `json:"maxLevel"`
-	BondLevel     int    `json:"bondLevel"`
-	BuildStatus   string `json:"buildStatus"`
-	ThumbnailURL  string `json:"thumbnailUrl"`
-	StandImageURL string `json:"standImageUrl"`
-	BackImageURL  string `json:"backImageUrl"`
+	ID             string               `json:"id"`
+	Name           string               `json:"name"`
+	Role           string               `json:"role"`
+	Rarity         string               `json:"rarity"`
+	Level          int                  `json:"level"`
+	MaxLevel       int                  `json:"maxLevel"`
+	BondLevel      int                  `json:"bondLevel"`
+	BuildStatus    string               `json:"buildStatus"`
+	ThumbnailURL   string               `json:"thumbnailUrl"`
+	StandImageURL  string               `json:"standImageUrl"`
+	BackImageURL   string               `json:"backImageUrl"`
+	Title          *string              `json:"title,omitempty"`
+	Attribute      *string              `json:"attribute,omitempty"`
+	Element        *string              `json:"element,omitempty"`
+	Stars          *int                 `json:"stars,omitempty"`
+	StellarSigil   *int                 `json:"stellarSigil,omitempty"`
+	StarLink       *bool                `json:"starLink,omitempty"`
+	CombatPower    *int                 `json:"combatPower,omitempty"`
+	Resonance      *int                 `json:"resonance,omitempty"`
+	AffectionLevel *int                 `json:"affectionLevel,omitempty"`
+	Stats          *StarSaviorStats     `json:"stats,omitempty"`
+	Skills         []StarSaviorSkill    `json:"skills,omitempty"`
+	StellarArchive *StarSaviorArchive   `json:"stellarArchive,omitempty"`
+	Gear           []StarSaviorGearSlot `json:"gear,omitempty"`
+	GearSets       []string             `json:"gearSets,omitempty"`
+}
+
+// StarSaviorArcana represents an owned Arcana card tracked via Excel.
+type StarSaviorArcana struct {
+	ID         string  `json:"id"`
+	Name       string  `json:"name"`
+	Level      *int    `json:"level,omitempty"`
+	BreakLimit int     `json:"breakLimit"`
+	ImageURL   *string `json:"imageUrl,omitempty"`
+	Notes      *string `json:"notes,omitempty"`
+}
+
+// StarSaviorExcelMeta exposes sync metadata for the local StarSavior Excel workbook.
+type StarSaviorExcelMeta struct {
+	Path           string  `json:"path"`
+	Loaded         bool    `json:"loaded"`
+	LoadedAt       *string `json:"loadedAt,omitempty"`
+	CharacterCount int     `json:"characterCount"`
+	ArcanaCount    int     `json:"arcanaCount"`
 }
 
 // StarSaviorData holds game-specific progression details for StarSavior.
 type StarSaviorData struct {
-	Kind                 string           `json:"kind"`
-	JourneyChapter       string           `json:"journeyChapter"`
-	ArcanaProgress       string           `json:"arcanaProgress"`
-	ActiveEventName      string           `json:"activeEventName"`
-	ActiveEventBannerURL string           `json:"activeEventBannerUrl"`
-	Saviors              []StarSaviorUnit `json:"saviors"`
+	Kind                 string               `json:"kind"`
+	JourneyChapter       string               `json:"journeyChapter"`
+	ArcanaProgress       string               `json:"arcanaProgress"`
+	ActiveEventName      string               `json:"activeEventName"`
+	ActiveEventBannerURL string               `json:"activeEventBannerUrl"`
+	Saviors              []StarSaviorUnit     `json:"saviors"`
+	Arcanas              []StarSaviorArcana   `json:"arcanas"`
+	ExcelSource          *StarSaviorExcelMeta `json:"excelSource,omitempty"`
 }
 
 // Gf2Doll represents a Tactical Doll in Girls' Frontline 2: Exilium.
@@ -182,13 +317,14 @@ type WarThunderData struct {
 
 // GameDetail holds the complete payload for a game's detail view and API endpoint.
 type GameDetail struct {
-	Summary       GameSummary  `json:"summary"`
-	Description   string       `json:"description"`
-	HeroVideoURL  *string      `json:"heroVideoUrl,omitempty"`
-	HeroPosterURL string       `json:"heroPosterUrl"`
-	Milestones    []Milestone  `json:"milestones"`
-	Gallery       []MediaAsset `json:"gallery"`
-	Details       any          `json:"details"`
+	Summary       GameSummary    `json:"summary"`
+	Description   string         `json:"description"`
+	HeroVideoURL  *string        `json:"heroVideoUrl,omitempty"`
+	HeroPosterURL string         `json:"heroPosterUrl"`
+	Milestones    []Milestone    `json:"milestones"`
+	Gallery       []MediaAsset   `json:"gallery"`
+	Details       any            `json:"details"`
+	Steam         *SteamGameData `json:"steam,omitempty"`
 }
 
 // DashboardOverview holds aggregate KPI values displayed at the top of the Dashboard.

@@ -1,6 +1,6 @@
 # Product Requirements Document (PRD) — Gamer Progress Tracker
 
-**Versi Dokumen:** 1.1  
+**Versi Dokumen:** 1.2 (CR-001: Steam Web API Hybrid Sync)  
 **Status:** Approved — Ready for Execution (Laravel Go)  
 **Role Penyusun:** Project Manager  
 **Target Stack:** Laravel Go (`0.x` / `v0.1.1`) + Inertia (React + TypeScript + Tailwind CSS)
@@ -21,7 +21,7 @@ Pemilik (*Project Owner*) sedang memainkan empat judul game dengan genre dan sis
 ### 1.3 Non-Goals (Di Luar Ruang Lingkup v1.0)
 - **Tidak ada Database / Persistence Runtime:** Tidak ada CRUD form, admin panel web, SQLite, PostgreSQL, atau Redis. Perubahan data dilakukan langsung di file data kode sumber.
 - **Tidak ada Autentikasi / Multi-User:** Tidak ada sistem login, register, atau role user. Semua halaman bersifat publik (*read-only showcase*).
-- **Tidak ada Sinkronisasi API Game Resmi Otomatis:** Data tidak di-fetch secara live dari server Mihoyo/Sunborn/Hypergryph/Gaijin; progres dimasukkan manual oleh Owner ke dalam file data hardcoded.
+- **Tidak ada Sinkronisasi API Server In-Game:** Statistik internal masing-masing game (level komandan/endministrator, story chapter, roster karakter/kendaraan, AIC Factory, dan tech tree) tetap diinput manual di `data/*.go`. Sinkronisasi API eksternal dibatasi pada **Steam Web API (Read-Only)** untuk data tingkat platform Steam.
 
 ---
 
@@ -75,13 +75,21 @@ Pemilik (*Project Owner*) sedang memainkan empat judul game dengan genre dan sis
 - **FR-ERR-01 — Custom 404 Page:** Mengakses `/games/{invalid-slug}` wajib mengembalikan HTTP `404` dan merender komponen Inertia `"Error"` dengan tombol kembali ke Dashboard.
 - **FR-API-01 — Read-Only JSON Endpoints (Opsional / Pendukung):** Menyediakan `GET /api/games`, `GET /api/games/{slug}`, dan health check `GET /up` untuk kebutuhan inspeksi data atau integrasi eksternal.
 
+### 3.7 Integrasi Steam Web API — Hybrid Auto-Sync (`CR-001`)
+- **FR-STM-01 — AppID Mapping (Semua 4 Game via Steam):** Mendukung sinkronisasi read-only dari akun Steam publik Owner untuk keempat game: `StarSavior` (`3609080`), `GF2: Exilium — Darkwinter` (`3347400`), `Arknights: Endfield` (`4732690`), dan `War Thunder` (`236390`).
+- **FR-STM-02 — Playtime & Last Played Auto-Sync:** Memperbarui `hoursPlayed`, `recentHoursPlayed` (2 minggu terakhir), dan `lastPlayed` secara otomatis dari `IPlayerService/GetOwnedGames/v1/` (dengan `include_played_free_games=1`).
+- **FR-STM-03 — Steam Achievements:** Menampilkan ringkasan progres achievement (`unlocked / total`, `%`) di kartu Dashboard dan tab khusus **Achievements** pada `/games/{slug}` (daftar lengkap dari `GetPlayerAchievements` + `GetSchemaForGame`, filter `All / Unlocked / Locked`, serta pencarian).
+- **FR-STM-04 — Public Steam Screenshots (Best-Effort):** Mengambil screenshot publik terbaru dari halaman Steam Community per `appid` dan menampilkannya di tab **Media Gallery** (dengan click-to-zoom di modal serta link sumber Steam).
+- **FR-STM-05 — Steam Profile Badge & Graceful Fallback:** Menampilkan avatar/nama profil Steam di Dashboard bila tersedia. Jika `STEAM_API_KEY` / `STEAM_ID` belum diisi, profil privat, atau API Steam gagal/timeout, aplikasi **tetap berjalan normal 100%** menggunakan data hardcoded di `data/*.go`.
+
 ---
 
 ## 4. Kebutuhan Non-Fungsional (Non-Functional Requirements)
 
 | Kategori | Target / Batasan |
 | :--- | :--- |
-| **Arsitektur Data** | 100% *in-memory hardcoded* di backend; server harus dapat boot dan lulus seluruh test tanpa koneksi database apa pun. |
+| **Arsitektur Data** | 100% *in-memory hardcoded* di backend tanpa database; data Steam disinkronkan secara *read-only* dan disimpan sementara di `CACHE_STORE=memory`. |
+| **Resiliensi API Eksternal** | Request Steam HTTP memakai timeout ketat (`5s`), memory cache (default TTL `15 menit`), dan graceful fallback agar halaman tidak pernah error `500` saat Steam down. Test suite memakai `httpclienttest` (100% offline). |
 | **Performa Halaman** | Initial HTML/JS load ringan; tidak ada file video `.mp4` (13–53 MB) yang auto-download saat page load (`preload="none"`, lazy modal/tab). |
 | **Asset Loading** | Gambar galeri menggunakan `loading="lazy"` dan `decoding="async"`. Aset disajikan dari `public/assets/games/` tanpa melalui bundler Vite. |
 | **Responsivitas** | Layout teruji di Mobile (`375px`), Tablet (`768px`), dan Desktop (`1280px–1920px`). |

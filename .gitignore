@@ -2,10 +2,15 @@
 .DS_Store
 Thumbs.db
 *.exe
+~$*.xlsx
 
 # Laravel Go runtime, build & dependency artifacts
 /app
 /app.exe
+/gamer
+/gamer-release.tar.gz
+/gamer-assets.tar
+/gamer-assets.tar.gz
 /node_modules
 /.vite
 /public/build

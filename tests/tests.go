@@ -23,6 +23,8 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 			"QUEUE_CONNECTION":     "sync",
 			"SESSION_DRIVER":       "memory",
 			"SMS_SENDER":           "log",
+			"STEAM_API_KEY":        "",
+			"STEAM_ID":             "",
 			"WORKFLOW_STORE":       "memory",
 		}),
 	}, with...)

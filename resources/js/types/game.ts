@@ -53,6 +53,59 @@ export interface GameTheme {
     heroOverlayClass: string;
 }
 
+export interface SteamAchievementSummary {
+    unlocked: number;
+    total: number;
+    percent: number;
+}
+
+export type SteamSyncStatus = 'synced' | 'partial' | 'fallback' | 'disabled';
+
+export interface SteamProfile {
+    steamId: string;
+    personaName: string;
+    avatarUrl: string;
+    profileUrl: string;
+    currentGame?: string;
+}
+
+export interface SteamSyncMeta {
+    status: SteamSyncStatus;
+    syncedAt?: string;
+    message?: string;
+}
+
+export interface SteamAchievement {
+    apiName: string;
+    name: string;
+    description: string;
+    achieved: boolean;
+    unlockedAt?: string;
+    iconUrl?: string;
+    iconGrayUrl?: string;
+}
+
+export interface SteamScreenshot {
+    id: string;
+    imageUrl: string;
+    thumbnailUrl?: string;
+    title?: string;
+    sourceUrl?: string;
+}
+
+export interface SteamGameData {
+    appId: number;
+    storeUrl: string;
+    status: SteamSyncStatus;
+    syncedAt?: string;
+    totalHours?: number;
+    recentHours?: number;
+    lastPlayed?: string;
+    achievements: SteamAchievement[];
+    achievementSummary?: SteamAchievementSummary;
+    screenshots: SteamScreenshot[];
+}
+
 export interface GameSummary {
     slug: GameSlug;
     name: string;
@@ -65,6 +118,9 @@ export interface GameSummary {
     currentObjective: string;
     lastPlayed: string;
     hoursPlayed?: number;
+    steamAppId?: number;
+    recentHoursPlayed?: number;
+    achievementSummary?: SteamAchievementSummary;
     heroImageUrl: string;
     logoUrl: string;
     iconUrl: string;
@@ -73,6 +129,42 @@ export interface GameSummary {
         label: string;
         value: string;
     }[];
+}
+
+export interface StarSaviorStats {
+    atk?: number;
+    hp?: number;
+    def?: number;
+    spd?: number;
+    critRate?: string;
+    critDmg?: string;
+    effectHit?: string;
+    effectRes?: string;
+}
+
+export interface StarSaviorSkill {
+    slot: 'Unique Passive' | 'Basic Skill' | 'Special Skill' | 'Ultimate Skill';
+    name?: string;
+    level?: number;
+}
+
+export interface StarSaviorArchive {
+    grade?: string;
+    power?: number;
+    sb?: number;
+    se?: number;
+    sg?: number;
+    c?: number;
+    e?: number;
+}
+
+export interface StarSaviorGearSlot {
+    slot: string;
+    label?: string;
+    tier?: string;
+    enhance?: string;
+    setName?: string;
+    equipped: boolean;
 }
 
 export interface StarSaviorUnit {
@@ -87,6 +179,37 @@ export interface StarSaviorUnit {
     thumbnailUrl: string;
     standImageUrl: string;
     backImageUrl: string;
+    title?: string;
+    attribute?: string;
+    element?: string;
+    stars?: number;
+    stellarSigil?: number;
+    starLink?: boolean;
+    combatPower?: number;
+    resonance?: number;
+    affectionLevel?: number;
+    stats?: StarSaviorStats;
+    skills?: StarSaviorSkill[];
+    stellarArchive?: StarSaviorArchive;
+    gear?: StarSaviorGearSlot[];
+    gearSets?: string[];
+}
+
+export interface StarSaviorArcana {
+    id: string;
+    name: string;
+    level?: number;
+    breakLimit: number;
+    imageUrl?: string;
+    notes?: string;
+}
+
+export interface StarSaviorExcelMeta {
+    path: string;
+    loaded: boolean;
+    loadedAt?: string;
+    characterCount: number;
+    arcanaCount: number;
 }
 
 export interface StarSaviorData {
@@ -96,6 +219,8 @@ export interface StarSaviorData {
     activeEventName: string;
     activeEventBannerUrl: string;
     saviors: StarSaviorUnit[];
+    arcanas: StarSaviorArcana[];
+    excelSource?: StarSaviorExcelMeta;
 }
 
 export interface Gf2Doll {
@@ -181,6 +306,7 @@ export interface GameDetail {
     milestones: Milestone[];
     gallery: MediaAsset[];
     details: GameSpecificData;
+    steam?: SteamGameData;
 }
 
 export interface DashboardPageProps {
@@ -192,6 +318,8 @@ export interface DashboardPageProps {
     };
     games: GameSummary[];
     recentActivities: ActivityLog[];
+    steamProfile?: SteamProfile;
+    steamSync?: SteamSyncMeta;
 }
 
 export interface GameShowPageProps {

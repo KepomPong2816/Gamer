@@ -2,13 +2,14 @@ import { Head, Link } from '@inertiajs/react';
 import { KpiCard } from '../components/common/KpiCard';
 import { MediaImage } from '../components/common/MediaImage';
 import { ProgressBar } from '../components/common/ProgressBar';
+import { SteamSyncBadge } from '../components/common/SteamSyncBadge';
 import { AppLayout } from '../layouts/AppLayout';
 import type { DashboardPageProps } from '../types/game';
 
 /**
  * Primary command center overview page displaying aggregate KPIs, 4 game cards, and activity timeline.
  */
-export default function Dashboard({ overview, games, recentActivities }: DashboardPageProps) {
+export default function Dashboard({ overview, games, recentActivities, steamProfile, steamSync }: DashboardPageProps) {
     return (
         <AppLayout>
             <Head title="Dashboard — Gamer Progress" />
@@ -45,13 +46,56 @@ export default function Dashboard({ overview, games, recentActivities }: Dashboa
                             </p>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-400">
-                            <span className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-1.5 tabular-nums">
-                                {overview.totalMilestonesCompleted} Milestones Cleared
-                            </span>
-                            <span className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-1.5 tabular-nums">
-                                {overview.totalTrackedUnits} Tracked Units
-                            </span>
+                        <div className="flex flex-col items-start gap-3 lg:items-end">
+                            {steamProfile && (
+                                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-white/15 bg-slate-950/80 px-3.5 py-2 backdrop-blur-md">
+                                    <MediaImage
+                                        src={steamProfile.avatarUrl}
+                                        alt={steamProfile.personaName}
+                                        lazy={false}
+                                        fallbackLabel={steamProfile.personaName}
+                                        className="h-9 w-9 shrink-0 rounded-lg border border-white/15 object-cover"
+                                    />
+                                    <div className="min-w-0">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <a
+                                                href={steamProfile.profileUrl}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="truncate text-xs font-bold text-white transition hover:text-sky-300 focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:outline-none"
+                                            >
+                                                {steamProfile.personaName} ↗
+                                            </a>
+                                            <SteamSyncBadge
+                                                status={steamSync?.status ?? 'synced'}
+                                                syncedAt={steamSync?.syncedAt}
+                                                message={steamSync?.message}
+                                            />
+                                        </div>
+                                        {steamProfile.currentGame && (
+                                            <p className="mt-0.5 truncate font-mono text-[11px] text-emerald-300">
+                                                In-Game: {steamProfile.currentGame}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-400">
+                                {!steamProfile && steamSync && (
+                                    <SteamSyncBadge
+                                        status={steamSync.status}
+                                        syncedAt={steamSync.syncedAt}
+                                        message={steamSync.message}
+                                    />
+                                )}
+                                <span className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-1.5 tabular-nums">
+                                    {overview.totalMilestonesCompleted} Milestones Cleared
+                                </span>
+                                <span className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-1.5 tabular-nums">
+                                    {overview.totalTrackedUnits} Tracked Units
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -148,8 +192,13 @@ export default function Dashboard({ overview, games, recentActivities }: Dashboa
                                         <span className="font-mono font-semibold text-white">
                                             {game.accountRankLabel}
                                         </span>
-                                        <div className="flex items-center gap-3 font-mono text-[11px] text-slate-300 tabular-nums">
+                                        <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] text-slate-300 tabular-nums">
                                             {game.hoursPlayed !== undefined && <span>{game.hoursPlayed}h played</span>}
+                                            {game.recentHoursPlayed !== undefined && game.recentHoursPlayed > 0 && (
+                                                <span className="rounded border border-sky-400/30 bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">
+                                                    +{game.recentHoursPlayed}h / 2 wks
+                                                </span>
+                                            )}
                                             <span>Last: {game.lastPlayed}</span>
                                         </div>
                                     </div>
@@ -173,6 +222,14 @@ export default function Dashboard({ overview, games, recentActivities }: Dashboa
                                                 </span>
                                             </div>
                                         ))}
+                                        {game.achievementSummary && game.achievementSummary.total > 0 && (
+                                            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs backdrop-blur-sm">
+                                                <span className="font-mono font-semibold text-emerald-300 tabular-nums">
+                                                    {game.achievementSummary.unlocked}/{game.achievementSummary.total}{' '}
+                                                    Achievements ({game.achievementSummary.percent}%)
+                                                </span>
+                                            </div>
+                                        )}
                                     </div>
 
                                     <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-3 text-xs">

@@ -113,6 +113,7 @@ export const mockGameDetails: Record<GameSlug, GameDetail> = {
             arcanaProgress: 'Arcana Trial Tier III (8/12)',
             activeEventName: 'Starlight Covenant Limited Event',
             activeEventBannerUrl: '/assets/games/starsavior/images/event-019d053e-9585-70cf-b213-98ad6590993a.png',
+            arcanas: [],
             saviors: [
                 {
                     id: 'savior-1',

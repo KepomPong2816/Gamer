@@ -125,15 +125,18 @@ func RecentActivities() []ActivityLog {
 
 // DashboardProps computes aggregate metrics and returns the Inertia props map for Dashboard.
 func DashboardProps() inertia.Props {
+	return DashboardPropsWithSteam(AllSummaries(), nil, nil)
+}
+
+// DashboardPropsWithSteam builds Dashboard Inertia props using enriched game summaries and optional Steam sync metadata.
+func DashboardPropsWithSteam(summaries []GameSummary, profile *SteamProfile, sync *SteamSyncMeta) inertia.Props {
 	games := AllGames()
-	summaries := make([]GameSummary, len(games))
 
 	totalCompletion := 0
 	totalMilestones := 0
 	totalUnits := 0
 
-	for i, g := range games {
-		summaries[i] = g.Summary
+	for _, g := range games {
 		totalCompletion += g.Summary.CompletionPercent
 
 		for _, m := range g.Milestones {
@@ -157,17 +160,25 @@ func DashboardProps() inertia.Props {
 		TotalTrackedUnits:        totalUnits,
 	}
 
-	return inertia.Props{
+	props := inertia.Props{
 		"overview":         overview,
 		"games":            summaries,
 		"recentActivities": RecentActivities(),
 	}
+	if profile != nil {
+		props["steamProfile"] = profile
+	}
+	if sync != nil {
+		props["steamSync"] = sync
+	}
+
+	return props
 }
 
 func countTrackedUnits(details any) int {
 	switch d := details.(type) {
 	case StarSaviorData:
-		return len(d.Saviors)
+		return len(d.Saviors) + len(d.Arcanas)
 	case Gf2Data:
 		return len(d.Dolls)
 	case EndfieldData:

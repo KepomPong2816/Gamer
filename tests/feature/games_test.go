@@ -125,7 +125,16 @@ func TestAllHardcodedAssetURLsExistAndAreServed(t *testing.T) {
 		case data.StarSaviorData:
 			urls = append(urls, d.ActiveEventBannerURL)
 			for _, u := range d.Saviors {
-				urls = append(urls, u.ThumbnailURL, u.StandImageURL, u.BackImageURL)
+				for _, img := range []string{u.ThumbnailURL, u.StandImageURL, u.BackImageURL} {
+					if img != "" {
+						urls = append(urls, img)
+					}
+				}
+			}
+			for _, a := range d.Arcanas {
+				if a.ImageURL != nil && *a.ImageURL != "" {
+					urls = append(urls, *a.ImageURL)
+				}
 			}
 		case data.Gf2Data:
 			for _, u := range d.Dolls {

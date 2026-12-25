@@ -1,0 +1,171 @@
+name: CI & Deploy (Gamer Progress)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy to production VPS after checks pass
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Typecheck frontend
+        run: npm run types:check
+
+      - name: Lint & format check frontend
+        run: npm run check
+
+      - name: Build frontend assets
+        run: npm run build
+
+      - name: Link temporary media assets for Go tests
+        run: |
+          mkdir -p public/assets/games
+          ln -sfn "$PWD/Assets/StarSavior" public/assets/games/starsavior
+          ln -sfn "$PWD/Assets/GirlFrontline2" public/assets/games/gf2
+          ln -sfn "$PWD/Assets/Endfield" public/assets/games/endfield
+          ln -sfn "$PWD/Assets/WarThunder" public/assets/games/warthunder
+
+      - name: Vet Go code
+        run: go vet ./...
+
+      - name: Run Go tests
+        run: go test ./...
+
+      - name: Cross-compile static Linux binary
+        env:
+          CGO_ENABLED: '0'
+          GOOS: linux
+          GOARCH: amd64
+        run: go build -trimpath -ldflags="-s -w" -o gamer .
+
+      - name: Package release tarball
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy)
+        run: |
+          for required in gamer public/build public/favicon.ico data/starsavior.xlsx; do
+            if [ ! -e "$required" ]; then
+              echo "Missing required release path: $required" >&2
+              exit 1
+            fi
+          done
+
+          tar -czf gamer-release.tar.gz gamer public/build public/favicon.ico data/starsavior.xlsx
+
+          if tar -tzf gamer-release.tar.gz | grep -Eq '(^|/)public/assets|~\$'; then
+            echo "Forbidden entry detected in gamer-release.tar.gz (public/assets or Excel lock file)" >&2
+            tar -tzf gamer-release.tar.gz >&2
+            exit 1
+          fi
+
+      - name: Upload release artifact
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy)
+        uses: actions/upload-artifact@v4
+        with:
+          name: gamer-release
+          path: gamer-release.tar.gz
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy to VPS
+    needs: verify
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy)
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-gamer
+      cancel-in-progress: false
+
+    steps:
+      - name: Download release artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: gamer-release
+
+      - name: Validate release tarball
+        run: |
+          if [ ! -f gamer-release.tar.gz ]; then
+            echo "Missing gamer-release.tar.gz artifact" >&2
+            exit 1
+          fi
+          if tar -tzf gamer-release.tar.gz | grep -Eq '(^|/)public/assets|~\$'; then
+            echo "Forbidden entry detected in gamer-release.tar.gz" >&2
+            exit 1
+          fi
+
+      - name: Upload & deploy via scoped SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_HOST_KEY: ${{ secrets.VPS_HOST_KEY }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_HOST_KEY" ] || [ -z "$VPS_SSH_KEY" ]; then
+            echo "Missing required VPS secret (VPS_HOST, VPS_HOST_KEY, or VPS_SSH_KEY)" >&2
+            exit 1
+          fi
+
+          SSH_PORT="${VPS_PORT:-22}"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          printf '%s\n' "$VPS_HOST_KEY" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+          scp -P "$SSH_PORT" -i ~/.ssh/id_ed25519 \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile=~/.ssh/known_hosts \
+            gamer-release.tar.gz "agent-gamer@${VPS_HOST}:/home/agent-gamer/gamer-release.tar.gz"
+
+          ssh -p "$SSH_PORT" -i ~/.ssh/id_ed25519 \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile=~/.ssh/known_hosts \
+            "agent-gamer@${VPS_HOST}" "sudo /usr/local/bin/gamer-ctl deploy"
+
+          ssh -p "$SSH_PORT" -i ~/.ssh/id_ed25519 \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile=~/.ssh/known_hosts \
+            "agent-gamer@${VPS_HOST}" "sudo /usr/local/bin/gamer-ctl status"
+
+      - name: Verify live health endpoint
+        run: curl -fsSL --retry 5 --retry-delay 3 --max-time 10 https://games.indratama.xyz/up
+
+      - name: Cleanup SSH credentials
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519 ~/.ssh/known_hosts
